@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Delete Learning Path — LearnPath AI{% endblock %}
+{% block content %}
+<div class="page" style="max-width:480px; margin:60px auto;">
+  <div class="card" style="text-align:center;">
+    <h2 style="margin-bottom:12px;">Delete Learning Path?</h2>
+    <p style="color:var(--muted); margin-bottom:24px;">
+      Are you sure you want to delete <strong>{{ path.title }}</strong>? This cannot be undone.
+    </p>
+    <form method="POST" style="display:flex; gap:12px; justify-content:center;">
+      {% csrf_token %}
+      <a href="{% url 'history' %}" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
