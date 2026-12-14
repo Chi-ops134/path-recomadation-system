@@ -1,0 +1,235 @@
+.roadmap-3d-shell {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 20px;
+  padding: 20px;
+  border-radius: 28px;
+  background: rgba(13, 11, 24, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(18px);
+}
+
+.canvas-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 410px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 45%, rgba(109, 40, 217, 0.22), rgba(7, 6, 15, 0.92) 72%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  padding: 16px;
+}
+
+.canvas-topbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.drag-hint {
+  font-size: 0.78rem;
+  color: #a9add1;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  font-size: 0.76rem;
+  color: #cfd2ea;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-item i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.legend-item.done i {
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+.legend-item.current i {
+  background: #a78bfa;
+  box-shadow: 0 0 10px #7c3aed;
+}
+
+.legend-item.locked i {
+  background: #474166;
+}
+
+.roadmap-canvas {
+  width: 100%;
+  height: 290px;
+  display: block;
+  cursor: grab;
+}
+
+.roadmap-canvas:active {
+  cursor: grabbing;
+}
+
+.webgl-fallback {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #a9add1;
+  font-size: 0.9rem;
+}
+
+.node-pills {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.node-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cfd2ea;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.node-pill.done .pill-state {
+  color: #38bdf8;
+}
+
+.node-pill.current .pill-state {
+  color: #a78bfa;
+}
+
+.node-pill.active,
+.node-pill:hover {
+  background: rgba(124, 58, 237, 0.26);
+  border-color: rgba(167, 139, 250, 0.65);
+  color: #ffffff;
+}
+
+.inspector-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px;
+  border-radius: 20px;
+  background: rgba(20, 17, 38, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.state-chip {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.state-chip.done {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+}
+
+.state-chip.current {
+  background: rgba(124, 58, 237, 0.22);
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  color: #ddd6fe;
+}
+
+.state-chip.locked {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #9b9fb8;
+}
+
+.step-kicker {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  color: #9b9fb8;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.course-title {
+  margin: 0 0 10px;
+  font-size: 1.45rem;
+  font-weight: 500;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.course-duration {
+  margin: 0 0 14px;
+  font-size: 0.88rem;
+  color: #c4b5fd;
+}
+
+.course-summary {
+  margin: 0 0 18px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #b8bbd4;
+}
+
+.topic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.topic-tag {
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.78rem;
+  color: #e4e6f5;
+}
+
+.btn-start-node {
+  padding: 12px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(196, 181, 253, 0.35);
+  background: linear-gradient(135deg, #6d28d9, #7c3aed);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(124, 58, 237, 0.5);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-start-node:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 32px rgba(124, 58, 237, 0.78);
+}
+
+@media (max-width: 960px) {
+  .roadmap-3d-shell {
+    grid-template-columns: 1fr;
+  }
+}

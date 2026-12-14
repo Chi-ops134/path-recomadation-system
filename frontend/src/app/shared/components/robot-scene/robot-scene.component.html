@@ -1,0 +1,22 @@
+<div class="robot-scene-wrap">
+  @if (!useStaticFallback()) {
+    <canvas
+      #robotCanvas
+      class="robot-canvas"
+      [class.ready]="modelLoaded()"
+      aria-label="Interactive 3D AI learning guide robot"
+    ></canvas>
+  }
+
+  @if (!modelLoaded() || useStaticFallback()) {
+    <div class="fallback-float" [class.static]="reducedMotion()">
+      <img
+        src="/assets/images/robot.png"
+        alt="Friendly white and silver 3D AI learning guide robot with glowing purple and blue eyes"
+        class="robot-fallback-img"
+        width="480"
+        height="560"
+      />
+    </div>
+  }
+</div>

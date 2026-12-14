@@ -1,0 +1,70 @@
+<header class="nav-shell">
+  <nav class="nav-pill" aria-label="Primary navigation">
+    <a routerLink="/" class="nav-brand" (click)="closeMobile()">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="lp-grad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#A78BFA" />
+              <stop offset="1" stop-color="#38BDF8" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="24" height="24" rx="7" stroke="url(#lp-grad)" stroke-width="1.8" />
+          <path d="M8.5 18.5L13 10.5L16.5 15L19.5 9.5" stroke="url(#lp-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="19.5" cy="9.5" r="2" fill="#38BDF8" />
+        </svg>
+      </span>
+      <span class="brand-text">LearnPath<span class="brand-accent">AI</span></span>
+    </a>
+
+    <div class="nav-links" role="menubar">
+      <a href="#features" role="menuitem">Features</a>
+      <a href="#how-it-works" role="menuitem">How it works</a>
+      <a href="#popular-paths" role="menuitem">Courses</a>
+      <a href="#tech-news" role="menuitem">News</a>
+      <a href="#why-recommended" role="menuitem">Blog</a>
+    </div>
+
+    <div class="nav-actions">
+      @if (auth.isAuthenticated()) {
+        <a routerLink="/dashboard" class="btn-signup">Dashboard</a>
+        <button type="button" class="btn-login" (click)="auth.logout()">Logout</button>
+      } @else {
+        <a routerLink="/register" class="btn-signup">Sign Up</a>
+        <a routerLink="/login" class="btn-login">Login</a>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="hamburger"
+      [attr.aria-expanded]="mobileOpen()"
+      aria-controls="mobile-nav-drawer"
+      aria-label="Toggle navigation menu"
+      (click)="toggleMobile()"
+    >
+      <span class="bar" [class.open]="mobileOpen()"></span>
+      <span class="bar" [class.open]="mobileOpen()"></span>
+      <span class="bar" [class.open]="mobileOpen()"></span>
+    </button>
+  </nav>
+
+  @if (mobileOpen()) {
+    <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-label="Mobile menu">
+      <a href="#features" (click)="closeMobile()">Features</a>
+      <a href="#how-it-works" (click)="closeMobile()">How it works</a>
+      <a href="#popular-paths" (click)="closeMobile()">Courses</a>
+      <a href="#tech-news" (click)="closeMobile()">News</a>
+      <a href="#why-recommended" (click)="closeMobile()">Blog</a>
+      <div class="mobile-cta">
+        @if (auth.isAuthenticated()) {
+          <a routerLink="/dashboard" class="btn-signup" (click)="closeMobile()">Dashboard</a>
+          <button type="button" class="btn-login" (click)="auth.logout(); closeMobile()">Logout</button>
+        } @else {
+          <a routerLink="/register" class="btn-signup" (click)="closeMobile()">Sign Up</a>
+          <a routerLink="/login" class="btn-login" (click)="closeMobile()">Login</a>
+        }
+      </div>
+    </div>
+  }
+</header>

@@ -1,0 +1,76 @@
+<div class="roadmap-3d-shell">
+  <div class="canvas-pane">
+    <div class="canvas-topbar">
+      <span class="drag-hint">Drag to rotate • Click any glowing node</span>
+      <div class="legend">
+        <span class="legend-item done"><i></i> Done</span>
+        <span class="legend-item current"><i></i> Current</span>
+        <span class="legend-item locked"><i></i> Locked</span>
+      </div>
+    </div>
+
+    @if (webglSupported()) {
+      <canvas
+        #roadmapCanvas
+        class="roadmap-canvas"
+        aria-label="Interactive 3D learning roadmap preview"
+      ></canvas>
+    } @else {
+      <div class="webgl-fallback">
+        <p>Interactive 2D roadmap fallback (WebGL disabled on this device)</p>
+      </div>
+    }
+
+    <!-- Accessible step switcher buttons -->
+    <div class="node-pills" role="tablist" aria-label="Roadmap steps">
+      @for (node of nodes; track node.id) {
+        <button
+          type="button"
+          role="tab"
+          class="node-pill"
+          [class.active]="selectedNode()?.id === node.id"
+          [class.done]="node.state === 'done'"
+          [class.current]="node.state === 'current'"
+          [class.locked]="node.state === 'locked'"
+          [attr.aria-selected]="selectedNode()?.id === node.id"
+          (click)="selectNode(node)"
+        >
+          <span class="pill-state">
+            @if (node.state === 'done') { ✓ }
+            @else if (node.state === 'current') { ● }
+            @else { 🔒 }
+          </span>
+          <span>{{ node.step }}. {{ node.title }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Side Inspector Panel -->
+  <aside class="inspector-panel" aria-live="polite">
+    @if (selectedNode(); as node) {
+      <div class="state-chip" [ngClass]="node.state">
+        @if (node.state === 'done') { ✓ Completed }
+        @else if (node.state === 'current') { ⚡ Current Focus }
+        @else { 🔒 Upcoming Step }
+      </div>
+
+      <p class="step-kicker">Step {{ node.step }} of {{ nodes.length }}</p>
+      <h3 class="course-title">{{ node.courseName }}</h3>
+      <p class="course-duration">⏱ Estimated time: <strong>{{ node.duration }}</strong></p>
+      <p class="course-summary">{{ node.summary }}</p>
+
+      <div class="topic-list">
+        @for (topic of node.topics; track topic) {
+          <span class="topic-tag">{{ topic }}</span>
+        }
+      </div>
+
+      <button type="button" class="btn-start-node" (click)="onStartClick()">
+        @if (node.state === 'done') { Review Module → }
+        @else if (node.state === 'current') { Start This Step → }
+        @else { Unlock Roadmap → }
+      </button>
+    }
+  </aside>
+</div>

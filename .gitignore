@@ -1,0 +1,20 @@
+# Python / Django
+env_student/
+__pycache__/
+*.pyc
+*.pyo
+db.sqlite3
+.env
+slpr/.env
+slpr/db.sqlite3
+slpr/media/
+
+# Angular / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log

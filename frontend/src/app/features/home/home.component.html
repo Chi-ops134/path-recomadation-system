@@ -1,0 +1,470 @@
+<div class="page-canvas">
+  <!-- Ambient top & bottom center page blobs -->
+  <div class="ambient-blob blob-top" aria-hidden="true"></div>
+  <div class="ambient-blob blob-bottom" aria-hidden="true"></div>
+
+  <main class="main-shell">
+    <!-- Hero Rounded Frame -->
+    <section class="hero-frame" aria-label="Learning path recommendation hero">
+      <svg class="hero-grid-svg" viewBox="0 0 1440 820" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="grid-fade" cx="50%" cy="62%" r="65%">
+            <stop offset="0%" stop-color="white" stop-opacity="0.22" />
+            <stop offset="65%" stop-color="white" stop-opacity="0.08" />
+            <stop offset="100%" stop-color="white" stop-opacity="0" />
+          </radialGradient>
+          <mask id="grid-mask">
+            <rect width="1440" height="820" fill="url(#grid-fade)" />
+          </mask>
+        </defs>
+        <g mask="url(#grid-mask)" stroke="rgba(255,255,255,0.16)" stroke-width="1">
+          <path d="M -80 220 Q 720 120 1520 220" />
+          <path d="M -80 370 Q 720 250 1520 370" />
+          <path d="M -80 520 Q 720 390 1520 520" />
+          <path d="M -80 670 Q 720 540 1520 670" />
+          <path d="M 240 -20 Q 160 410 280 840" />
+          <path d="M 520 -20 Q 480 410 540 840" />
+          <path d="M 920 -20 Q 960 410 900 840" />
+          <path d="M 1200 -20 Q 1280 410 1160 840" />
+        </g>
+        <g fill="#E9D5FF">
+          <circle cx="508" cy="176" r="2.2" opacity="0.7" />
+          <circle cx="932" cy="176" r="2" opacity="0.65" />
+          <circle cx="496" cy="318" r="2.4" opacity="0.85" />
+          <circle cx="944" cy="318" r="2.2" opacity="0.75" />
+          <circle cx="222" cy="340" r="2" opacity="0.55" />
+          <circle cx="1218" cy="340" r="2" opacity="0.55" />
+          <circle cx="512" cy="462" r="2.5" opacity="0.8" />
+          <circle cx="928" cy="462" r="2.6" opacity="0.9" />
+          <circle cx="242" cy="488" r="1.8" opacity="0.5" />
+          <circle cx="1198" cy="488" r="1.8" opacity="0.5" />
+        </g>
+      </svg>
+
+      <!-- Floating Pill Navbar -->
+      <app-navbar />
+
+      <!-- Two-Column Hero Content -->
+      <div class="hero-content">
+        <div class="hero-left">
+          <div class="hero-badge hero-stagger">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>AI-Curated Career Roadmaps + YouTube Tutorials</span>
+          </div>
+
+          <h1 class="hero-title hero-stagger">
+            Your next skill,<br />
+            mapped out for you
+          </h1>
+
+          <p class="hero-subtitle hero-stagger">
+            Tell us your goal and level. Get a step-by-step learning path in seconds.
+          </p>
+
+          <!-- Level Selector -->
+          <div class="level-switch hero-stagger" role="group" aria-label="Select experience level">
+            @for (lv of levels; track lv.id) {
+              <button
+                type="button"
+                class="level-pill"
+                [class.active]="selectedLevel() === lv.id"
+                (click)="selectedLevel.set(lv.id)"
+              >
+                {{ lv.label }}
+              </button>
+            }
+          </div>
+
+          <form class="search-form hero-stagger" (ngSubmit)="onSearchSubmit()" novalidate>
+            <div class="search-bar" [class.has-error]="validationError()">
+              <label for="hero-goal-input" class="sr-only">What do you want to learn?</label>
+              <input
+                id="hero-goal-input"
+                type="text"
+                name="goal"
+                [ngModel]="goalInput()"
+                (ngModelChange)="goalInput.set($event); validationError.set(''); apiError.set('')"
+                placeholder="What do you want to learn? e.g. Web Development"
+                autocomplete="off"
+                [attr.aria-invalid]="validationError() ? 'true' : null"
+                aria-describedby="hero-goal-error"
+              />
+              <button
+                type="submit"
+                class="btn-get-started"
+                [disabled]="isSearching()"
+              >
+                @if (isSearching()) {
+                  <span class="spinner" aria-hidden="true"></span>
+                  <span>Mapping...</span>
+                } @else {
+                  <span>Get Started</span>
+                }
+              </button>
+            </div>
+
+            @if (validationError()) {
+              <p id="hero-goal-error" class="form-error" role="alert">
+                {{ validationError() }}
+              </p>
+            }
+            @if (apiError()) {
+              <p class="form-error" role="alert">{{ apiError() }}</p>
+            }
+          </form>
+
+          <div class="skill-chips hero-stagger" role="group" aria-label="Quick skill presets">
+            <span class="chips-label">Try:</span>
+            @for (chip of skillChips; track chip) {
+              <button
+                type="button"
+                class="chip-btn"
+                (click)="onChipSelect(chip)"
+              >
+                {{ chip }}
+              </button>
+            }
+          </div>
+
+          <p class="trust-line hero-stagger">
+            10k+ learners <span aria-hidden="true">•</span> 500+ courses <span aria-hidden="true">•</span> Free to start
+          </p>
+        </div>
+
+        <!-- Right: 3D Robot Scene with @defer + Skeleton + Fallback -->
+        <div class="hero-right">
+          <div class="robot-stage">
+            <div class="robot-back-glow" aria-hidden="true"></div>
+
+            <div class="speech-bubble" role="status">
+              <span class="bubble-dot" aria-hidden="true"></span>
+              <span>Hi! What do you want to learn?</span>
+            </div>
+
+            @defer (on viewport) {
+              <app-robot-scene />
+            } @placeholder {
+              <div class="robot-skeleton" aria-label="Loading 3D robot assistant">
+                <div class="skeleton-orb"></div>
+              </div>
+            } @loading (minimum 150ms) {
+              <div class="robot-skeleton" aria-label="Initializing 3D robot assistant">
+                <div class="skeleton-orb"></div>
+              </div>
+            }
+
+            <div class="robot-floor-reflection" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Search Loading Skeleton / Generated Roadmap + YouTube Videos -->
+    @if (isSearching() || generatedPath()) {
+      <section #resultsSection class="section-block results-section" aria-live="polite">
+        @if (isSearching()) {
+          <div class="glass-panel skeleton-panel">
+            <div class="sk-line sk-title"></div>
+            <div class="sk-line sk-sub"></div>
+            <div class="sk-grid">
+              <div class="sk-card"></div>
+              <div class="sk-card"></div>
+              <div class="sk-card"></div>
+            </div>
+          </div>
+        } @else if (generatedPath(); as result) {
+          <div class="glass-panel results-panel">
+            <div class="results-head">
+              <div>
+                <div class="results-badges">
+                  <span class="pill-tag purple">{{ result.roadmap_json.total_weeks }} Weeks</span>
+                  <span class="pill-tag blue">{{ result.level || 'beginner' | titlecase }}</span>
+                  <span class="pill-tag" [class.cached]="result.cached">
+                    {{ result.cached ? '⚡ Served from Cache' : '✨ Fresh AI Roadmap' }}
+                  </span>
+                </div>
+                <h2 class="results-title">{{ result.roadmap_json.title }}</h2>
+                <p class="results-summary">{{ result.roadmap_json.summary }}</p>
+              </div>
+              @if (result.why_recommended) {
+                <div class="why-inline">
+                  <span class="why-label">Why recommended</span>
+                  <p>{{ result.why_recommended }}</p>
+                </div>
+              }
+            </div>
+
+            <!-- Week-by-Week Roadmap Cards -->
+            <div class="weeks-grid">
+              @for (week of result.roadmap_json.weeks; track week.week_range) {
+                <article class="week-glass-card">
+                  <span class="week-badge">{{ week.week_range }}</span>
+                  <h3>{{ week.topic }}</h3>
+                  <p>{{ week.description }}</p>
+                  <div class="week-resources">
+                    @for (res of week.resources; track res) {
+                      <span class="resource-chip">{{ res }}</span>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+
+            <!-- Skills Gained & Final Outcome -->
+            <div class="outcome-strip">
+              <div>
+                <h4>Skills you will gain</h4>
+                <div class="skills-row">
+                  @for (skill of result.roadmap_json.skills_gained; track skill) {
+                    <span class="skill-pill">{{ skill }}</span>
+                  }
+                </div>
+              </div>
+              <div class="outcome-text">
+                <h4>Final outcome</h4>
+                <p>{{ result.roadmap_json.final_outcome }}</p>
+              </div>
+            </div>
+
+            <!-- Curated YouTube Videos -->
+            @if (youtubeGroups().length) {
+              <div class="youtube-block">
+                <div class="yt-head">
+                  <h3>Curated Free YouTube Tutorials</h3>
+                  <span>Handpicked for each milestone</span>
+                </div>
+                <div class="yt-groups">
+                  @for (group of youtubeGroups(); track group.week) {
+                    <div class="yt-week-group">
+                      <span class="yt-week-label">{{ group.week }}</span>
+                      <div class="yt-cards">
+                        @for (video of group.videos; track video.video_id) {
+                          <a
+                            [href]="video.url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="yt-card"
+                          >
+                            <img [src]="video.thumbnail" [alt]="video.title" loading="lazy" />
+                            <div class="yt-card-body">
+                              <h4>{{ video.title }}</h4>
+                              <span>{{ video.channel }}</span>
+                            </div>
+                          </a>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <!-- Section 1: Popular Paths (4 Tilt Cards) -->
+    <section id="popular-paths" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">Popular Tracks</span>
+        <h2>Start from proven career roadmaps</h2>
+        <p>Click any path to instantly build your tailored schedule and video playlist.</p>
+      </div>
+
+      <div class="popular-grid">
+        @for (item of popularPaths; track item.id) {
+          <button
+            type="button"
+            class="popular-card"
+            [style.transform]="cardTilts()[item.id] || ''"
+            (mousemove)="onCardMouseMove($event, item.id)"
+            (mouseleave)="resetCardTilt(item.id)"
+            (click)="onPopularPathSelect(item)"
+          >
+            <div class="card-icon" [ngClass]="item.accent" aria-hidden="true">
+              @if (item.icon === 'code') {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              } @else if (item.icon === 'chart') {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 19h16M7 16V9M12 16V5M17 16v-4" stroke-linecap="round" />
+                </svg>
+              } @else if (item.icon === 'spark') {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9L12 3z" stroke-linejoin="round" />
+                </svg>
+              } @else {
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 3L3 8l9 5 9-5-9-5zM3 13l9 5 9-5M3 18l9 5 9-5" stroke-linejoin="round" />
+                </svg>
+              }
+            </div>
+
+            <h3>{{ item.title }}</h3>
+            <p class="card-desc">{{ item.description }}</p>
+
+            <div class="card-meta">
+              <span>{{ item.stepsCount }} steps</span>
+              <span aria-hidden="true">•</span>
+              <span>{{ item.duration }}</span>
+            </div>
+            <span class="card-cta">Explore Path →</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- Section 2: How It Works (3 Steps with Scroll-Drawn Line) -->
+    <section id="how-it-works" #howItWorksSection class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">How It Works</span>
+        <h2>From zero clarity to a concrete plan</h2>
+        <p>Built to keep learners moving forward instead of drowning in random tutorials.</p>
+      </div>
+
+      <div class="steps-wrap">
+        <div class="steps-line-track" aria-hidden="true">
+          <div class="steps-line-fill" [class.drawn]="howLineActive()"></div>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num">01</div>
+            <h3>Tell us your goal</h3>
+            <p>Share what role or skill you are aiming for, your current experience level, and preferred pace.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num">02</div>
+            <h3>Get your path</h3>
+            <p>Our AI builds a structured week-by-week roadmap paired with handpicked free YouTube courses.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-num">03</div>
+            <h3>Learn and track progress</h3>
+            <p>Save paths to your profile, check off completed milestones, and adapt as your skills grow.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive 3D Roadmap Preview -->
+    <section id="features" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">Interactive 3D Preview</span>
+        <h2>Explore your roadmap in 3D space</h2>
+        <p>Rotate the learning orbit and click any glowing node to inspect modules, timing, and next actions.</p>
+      </div>
+
+      @defer (on viewport) {
+        <app-roadmap-3d
+          [nodes]="roadmapNodes()"
+          (startCourse)="onStartRoadmapNode($event)"
+        />
+      } @placeholder {
+        <div class="roadmap-skeleton">
+          <div class="sk-line sk-title"></div>
+          <div class="sk-card" style="height: 320px;"></div>
+        </div>
+      }
+    </section>
+
+    <!-- Section 4: "Why Recommended" Explainability Card -->
+    <section id="why-recommended" class="section-block">
+      <div class="why-card">
+        <div class="why-left">
+          <span class="section-kicker">Transparent Matching</span>
+          <h2>Why this path was recommended for you</h2>
+          <p>
+            No black-box guesswork. Every module is selected by balancing your target career goal,
+            starting skill level, and verified tutorial clarity.
+          </p>
+          <div class="why-pill-highlight">
+            <span class="spark-icon" aria-hidden="true">✦</span>
+            <span>Matches your goal + beginner level</span>
+          </div>
+        </div>
+
+        <div class="why-right">
+          <div class="signal-row">
+            <div class="signal-top">
+              <span>Goal Alignment</span>
+              <strong>98%</strong>
+            </div>
+            <div class="signal-bar"><span style="width: 98%"></span></div>
+          </div>
+          <div class="signal-row">
+            <div class="signal-top">
+              <span>Beginner Pacing Fit</span>
+              <strong>94%</strong>
+            </div>
+            <div class="signal-bar"><span style="width: 94%"></span></div>
+          </div>
+          <div class="signal-row">
+            <div class="signal-top">
+              <span>Video & Resource Quality</span>
+              <strong>91%</strong>
+            </div>
+            <div class="signal-bar"><span style="width: 91%"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: IT & AI News -->
+    <section id="tech-news" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">IT & AI News</span>
+        <h2>What's happening in the IT market</h2>
+        <p>Latest AI updates, hiring trends, layoffs, and technology shifts with dates.</p>
+      </div>
+
+      @if (newsLoading()) {
+        <div class="glass-panel news-list-panel">
+          <div class="sk-line sk-sub"></div>
+          <div class="sk-line sk-sub"></div>
+          <div class="sk-line sk-sub"></div>
+        </div>
+      } @else {
+        <div class="glass-panel news-list-panel">
+          <ol class="news-bullet-list">
+            @for (item of newsItems(); track item.id; let i = $index) {
+              <li class="news-bullet-item" [style.animationDelay.ms]="i * 80">
+                <span class="news-bullet-num">{{ i + 1 }}.</span>
+                <span class="news-bullet-date">{{ item.published_at }}</span>
+                <span class="news-bullet-text">{{ item.title }}</span>
+              </li>
+            }
+          </ol>
+        </div>
+      }
+    </section>
+
+    <!-- Section 6: Final CTA & Simple Footer -->
+    <section class="cta-banner">
+      <h2>Ready to map your next breakthrough?</h2>
+      <p>Create a free account to save roadmaps, track completed weeks, and unlock personalized coaching.</p>
+      <div class="cta-actions">
+        <button type="button" class="btn-get-started" (click)="scrollToSearch()">
+          Build My Roadmap
+        </button>
+        <a routerLink="/register" class="btn-secondary-glass">Create Free Account</a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <span class="footer-title">LearnPath<span>AI</span></span>
+        <span class="footer-copy">Personalized career roadmaps powered by AI & Three.js</span>
+      </div>
+      <div class="footer-links">
+        <a href="#popular-paths">Courses</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="http://127.0.0.1:8000/api/v1/docs/" target="_blank" rel="noopener noreferrer">API Docs</a>
+        <a routerLink="/login">Login</a>
+      </div>
+    </footer>
+  </main>
+</div>
