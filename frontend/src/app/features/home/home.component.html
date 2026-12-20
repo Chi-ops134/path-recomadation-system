@@ -45,10 +45,10 @@
       <!-- Floating Pill Navbar -->
       <app-navbar />
 
-      <!-- 3D orb behind the headline and search bar -->
+      <!-- 3D gem behind the headline and search bar -->
       <div class="hero-orb-layer" aria-hidden="true">
         @defer (on idle) {
-          <app-hero-3d variant="orb" placement="background" [wideOffset]="[0.1, -0.1]" [sceneScale]="1.05" [narrowOffsetY]="0.05" />
+          <app-hero-3d variant="gem" placement="background" [showRings]="false" [wideOffset]="[0.17, -0.02]" [sceneScale]="1" [narrowOffsetY]="0.05" />
         } @placeholder {
           <div class="orb-skeleton"><div class="skeleton-orb"></div></div>
         }

@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import gsap from 'gsap';
 
-export type Hero3dVariant = 'knot' | 'crystal' | 'orb';
+export type Hero3dVariant = 'knot' | 'crystal' | 'gem';
 export type Hero3dPlacement = 'inline' | 'background';
 
 /**
@@ -63,6 +63,8 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
   readonly narrowOffsetY = input(0.27);
   /** Background mode on wide screens: exact [x, y] position as fractions of the visible width/height (overrides side). */
   readonly wideOffset = input<[number, number] | null>(null);
+  /** Show the glowing orbit rings around the sculpture. */
+  readonly showRings = input(true);
 
   @ViewChild('canvas', { static: true })
   private readonly canvasRef!: ElementRef<HTMLCanvasElement>;
@@ -82,8 +84,6 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
   private rings: THREE.Group[] = [];
   private floaters: Array<{ mesh: THREE.Mesh; base: THREE.Vector3; speed: number; phase: number }> = [];
   private lights: THREE.PointLight[] = [];
-  /** Shared time uniform for the morphing orb shader. */
-  private readonly orbTime = { value: 0 };
   private frameId = 0;
   private resizeObserver?: ResizeObserver;
   private readonly clock = new THREE.Clock();
@@ -179,8 +179,22 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
       envMapIntensity: 1.4,
     });
 
-    if (this.variant() === 'orb') {
-      this.core = new THREE.Mesh(new THREE.SphereGeometry(1.45, 192, 192), this.makeOrbMaterial(sculptureMat));
+    if (this.variant() === 'gem') {
+      // Clean faceted gem: a tall octahedron with crisp flat facets, no surface motion.
+      const gemMat = sculptureMat.clone();
+      gemMat.flatShading = true;
+      gemMat.color.set('#c4b5fd');
+      gemMat.metalness = 0.6;
+      gemMat.roughness = 0.12;
+      gemMat.envMapIntensity = 1.7;
+      this.core = new THREE.Mesh(new THREE.OctahedronGeometry(1.45, 0), gemMat);
+      this.core.scale.set(1, 1.4, 1);
+      // Fine edge highlight so the facets read cleanly against the dark background.
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(this.core.geometry),
+        new THREE.LineBasicMaterial({ color: '#e9d5ff', transparent: true, opacity: 0.35 })
+      );
+      this.core.add(edges);
     } else if (this.variant() === 'crystal') {
       this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.35, 0), sculptureMat);
       this.core.geometry.computeVertexNormals();
@@ -210,7 +224,7 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
       { r: 3.05, tilt: [0.5, -0.9], color: '#22d3ee', nodes: 2 },
       { r: 3.5, tilt: [1.75, 0.6], color: '#f472b6', nodes: 1 },
     ];
-    ringSpecs.forEach((s) => {
+    (this.showRings() ? ringSpecs : []).forEach((s) => {
       const g = new THREE.Group();
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(s.r, 0.008, 8, 220),
@@ -259,48 +273,6 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
       this.floaters.push({ mesh: m, base, speed: 0.4 + Math.random() * 0.6, phase: Math.random() * 10 });
       this.root.add(m);
     }
-  }
-
-  /** Liquid-glass orb: the iridescent material with a slow, noise-driven surface morph. */
-  private makeOrbMaterial(base: THREE.MeshPhysicalMaterial): THREE.MeshPhysicalMaterial {
-    const mat = base.clone();
-    mat.color.set('#a78bfa');
-    mat.metalness = 0.85;
-    mat.roughness = 0.1;
-    mat.iridescenceThicknessRange = [260, 900];
-    mat.envMapIntensity = 1.8;
-    mat.onBeforeCompile = (shader) => {
-      shader.uniforms['uTime'] = this.orbTime;
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-          uniform float uTime;
-          float orbDisp(vec3 p) {
-            float t = uTime * 0.55;
-            return 0.12 * sin(p.x * 1.6 + t) * sin(p.y * 1.8 + t * 0.8) * sin(p.z * 1.5 + t * 1.1)
-                 + 0.045 * sin(p.x * 3.2 + p.y * 2.4 - t * 1.3)
-                 + 0.02 * sin(p.z * 4.6 - p.x * 2.1 + t * 1.7);
-          }
-          vec3 orbPoint(vec3 p) { return p + normalize(p) * orbDisp(p); }`
-        )
-        .replace(
-          '#include <beginnormal_vertex>',
-          `vec3 orbN = normalize(position);
-          vec3 orbT = normalize(cross(orbN, abs(orbN.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
-          vec3 orbB = cross(orbN, orbT);
-          float orbR = length(position);
-          vec3 orbP0 = orbPoint(position);
-          vec3 orbP1 = orbPoint(normalize(position + orbT * 0.01) * orbR);
-          vec3 orbP2 = orbPoint(normalize(position + orbB * 0.01) * orbR);
-          vec3 objectNormal = normalize(cross(orbP1 - orbP0, orbP2 - orbP0));
-          #ifdef USE_TANGENT
-            vec3 objectTangent = vec3(tangent.xyz);
-          #endif`
-        )
-        .replace('#include <begin_vertex>', 'vec3 transformed = orbPoint(position);');
-    };
-    return mat;
   }
 
   private makeGlowTexture(): THREE.Texture {
@@ -368,9 +340,13 @@ export class Hero3dComponent implements AfterViewInit, OnDestroy {
       this.dragRotation += this.dragVelocity;
     }
 
-    this.orbTime.value = t;
-    this.core.rotation.x = t * 0.18;
-    this.core.rotation.y = t * 0.26 + this.dragRotation;
+    if (this.variant() === 'gem') {
+      this.core.rotation.x = 0.12 * Math.sin(t * 0.4);
+      this.core.rotation.y = t * 0.3 + this.dragRotation;
+    } else {
+      this.core.rotation.x = t * 0.18;
+      this.core.rotation.y = t * 0.26 + this.dragRotation;
+    }
     if (this.shell) {
       this.shell.rotation.y = -t * 0.12 - this.dragRotation * 0.5;
       this.shell.rotation.z = t * 0.07;
