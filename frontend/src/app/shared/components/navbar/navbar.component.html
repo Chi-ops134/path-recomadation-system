@@ -18,11 +18,9 @@
     </a>
 
     <div class="nav-links" role="menubar">
-      <a href="#features" role="menuitem">Features</a>
-      <a href="#how-it-works" role="menuitem">How it works</a>
-      <a href="#popular-paths" role="menuitem">Courses</a>
-      <a href="#tech-news" role="menuitem">News</a>
-      <a href="#why-recommended" role="menuitem">Blog</a>
+      <a routerLink="/" fragment="popular-paths" role="menuitem">Courses</a>
+      <a routerLink="/" fragment="tech-news" role="menuitem">IT News</a>
+      <a routerLink="/" fragment="careers" role="menuitem">Careers</a>
     </div>
 
     <div class="nav-actions">
@@ -51,11 +49,9 @@
 
   @if (mobileOpen()) {
     <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-label="Mobile menu">
-      <a href="#features" (click)="closeMobile()">Features</a>
-      <a href="#how-it-works" (click)="closeMobile()">How it works</a>
-      <a href="#popular-paths" (click)="closeMobile()">Courses</a>
-      <a href="#tech-news" (click)="closeMobile()">News</a>
-      <a href="#why-recommended" (click)="closeMobile()">Blog</a>
+      <a routerLink="/" fragment="popular-paths" (click)="closeMobile()">Courses</a>
+      <a routerLink="/" fragment="tech-news" (click)="closeMobile()">IT News</a>
+      <a routerLink="/" fragment="careers" (click)="closeMobile()">Careers</a>
       <div class="mobile-cta">
         @if (auth.isAuthenticated()) {
           <a routerLink="/dashboard" class="btn-signup" (click)="closeMobile()">Dashboard</a>

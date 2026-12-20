@@ -1,3 +1,4 @@
+<app-aurora-background [intensity]="0.9" />
 <div class="page-canvas">
   <!-- Ambient top & bottom center page blobs -->
   <div class="ambient-blob blob-top" aria-hidden="true"></div>
@@ -44,7 +45,15 @@
       <!-- Floating Pill Navbar -->
       <app-navbar />
 
-      <!-- Two-Column Hero Content -->
+      <!-- 3D orb behind the headline and search bar -->
+      <div class="hero-orb-layer" aria-hidden="true">
+        @defer (on idle) {
+          <app-hero-3d variant="orb" placement="background" [wideOffset]="[0.1, -0.1]" [sceneScale]="1.05" [narrowOffsetY]="0.05" />
+        } @placeholder {
+          <div class="orb-skeleton"><div class="skeleton-orb"></div></div>
+        }
+      </div>
+
       <div class="hero-content">
         <div class="hero-left">
           <div class="hero-badge hero-stagger">
@@ -126,35 +135,6 @@
             }
           </div>
 
-          <p class="trust-line hero-stagger">
-            10k+ learners <span aria-hidden="true">•</span> 500+ courses <span aria-hidden="true">•</span> Free to start
-          </p>
-        </div>
-
-        <!-- Right: 3D Robot Scene with @defer + Skeleton + Fallback -->
-        <div class="hero-right">
-          <div class="robot-stage">
-            <div class="robot-back-glow" aria-hidden="true"></div>
-
-            <div class="speech-bubble" role="status">
-              <span class="bubble-dot" aria-hidden="true"></span>
-              <span>Hi! What do you want to learn?</span>
-            </div>
-
-            @defer (on viewport) {
-              <app-robot-scene />
-            } @placeholder {
-              <div class="robot-skeleton" aria-label="Loading 3D robot assistant">
-                <div class="skeleton-orb"></div>
-              </div>
-            } @loading (minimum 150ms) {
-              <div class="robot-skeleton" aria-label="Initializing 3D robot assistant">
-                <div class="skeleton-orb"></div>
-              </div>
-            }
-
-            <div class="robot-floor-reflection" aria-hidden="true"></div>
-          </div>
         </div>
       </div>
     </section>
@@ -315,131 +295,88 @@
       </div>
     </section>
 
-    <!-- Section 2: How It Works (3 Steps with Scroll-Drawn Line) -->
-    <section id="how-it-works" #howItWorksSection class="section-block">
-      <div class="section-header">
-        <span class="section-kicker">How It Works</span>
-        <h2>From zero clarity to a concrete plan</h2>
-        <p>Built to keep learners moving forward instead of drowning in random tutorials.</p>
-      </div>
-
-      <div class="steps-wrap">
-        <div class="steps-line-track" aria-hidden="true">
-          <div class="steps-line-fill" [class.drawn]="howLineActive()"></div>
-        </div>
-
-        <div class="steps-grid">
-          <article class="step-card">
-            <div class="step-num">01</div>
-            <h3>Tell us your goal</h3>
-            <p>Share what role or skill you are aiming for, your current experience level, and preferred pace.</p>
-          </article>
-
-          <article class="step-card">
-            <div class="step-num">02</div>
-            <h3>Get your path</h3>
-            <p>Our AI builds a structured week-by-week roadmap paired with handpicked free YouTube courses.</p>
-          </article>
-
-          <article class="step-card">
-            <div class="step-num">03</div>
-            <h3>Learn and track progress</h3>
-            <p>Save paths to your profile, check off completed milestones, and adapt as your skills grow.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 3: Interactive 3D Roadmap Preview -->
-    <section id="features" class="section-block">
-      <div class="section-header">
-        <span class="section-kicker">Interactive 3D Preview</span>
-        <h2>Explore your roadmap in 3D space</h2>
-        <p>Rotate the learning orbit and click any glowing node to inspect modules, timing, and next actions.</p>
-      </div>
-
-      @defer (on viewport) {
-        <app-roadmap-3d
-          [nodes]="roadmapNodes()"
-          (startCourse)="onStartRoadmapNode($event)"
-        />
-      } @placeholder {
-        <div class="roadmap-skeleton">
-          <div class="sk-line sk-title"></div>
-          <div class="sk-card" style="height: 320px;"></div>
-        </div>
-      }
-    </section>
-
-    <!-- Section 4: "Why Recommended" Explainability Card -->
-    <section id="why-recommended" class="section-block">
-      <div class="why-card">
-        <div class="why-left">
-          <span class="section-kicker">Transparent Matching</span>
-          <h2>Why this path was recommended for you</h2>
-          <p>
-            No black-box guesswork. Every module is selected by balancing your target career goal,
-            starting skill level, and verified tutorial clarity.
-          </p>
-          <div class="why-pill-highlight">
-            <span class="spark-icon" aria-hidden="true">✦</span>
-            <span>Matches your goal + beginner level</span>
-          </div>
-        </div>
-
-        <div class="why-right">
-          <div class="signal-row">
-            <div class="signal-top">
-              <span>Goal Alignment</span>
-              <strong>98%</strong>
-            </div>
-            <div class="signal-bar"><span style="width: 98%"></span></div>
-          </div>
-          <div class="signal-row">
-            <div class="signal-top">
-              <span>Beginner Pacing Fit</span>
-              <strong>94%</strong>
-            </div>
-            <div class="signal-bar"><span style="width: 94%"></span></div>
-          </div>
-          <div class="signal-row">
-            <div class="signal-top">
-              <span>Video & Resource Quality</span>
-              <strong>91%</strong>
-            </div>
-            <div class="signal-bar"><span style="width: 91%"></span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 5: IT & AI News -->
+    <!-- Live IT news (real headlines, refreshed hourly) -->
     <section id="tech-news" class="section-block">
       <div class="section-header">
-        <span class="section-kicker">IT & AI News</span>
-        <h2>What's happening in the IT market</h2>
-        <p>Latest AI updates, hiring trends, layoffs, and technology shifts with dates.</p>
+        <span class="section-kicker"><span class="live-dot" aria-hidden="true"></span>Live IT Market</span>
+        <h2>What's happening in tech today</h2>
+        <p>Real headlines on AI, cyber attacks, hiring, layoffs and programming languages — refreshed every hour.</p>
+      </div>
+
+      <div class="news-tabs" role="tablist" aria-label="News categories">
+        <button type="button" role="tab" class="news-tab" [class.active]="newsCategory() === 'all'" [attr.aria-selected]="newsCategory() === 'all'" (click)="newsCategory.set('all')">All</button>
+        @for (cat of newsCategories(); track cat.id) {
+          <button type="button" role="tab" class="news-tab" [class.active]="newsCategory() === cat.id" [attr.aria-selected]="newsCategory() === cat.id" (click)="newsCategory.set(cat.id)">
+            {{ cat.label }}
+          </button>
+        }
+        @if (newsUpdatedAt()) {
+          <span class="news-updated">Updated {{ timeAgo(newsUpdatedAt()!) }}</span>
+        }
       </div>
 
       @if (newsLoading()) {
-        <div class="glass-panel news-list-panel">
-          <div class="sk-line sk-sub"></div>
-          <div class="sk-line sk-sub"></div>
-          <div class="sk-line sk-sub"></div>
+        <div class="news-grid">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <div class="news-card skeleton"><div class="sk-line sk-sub"></div><div class="sk-line sk-sub"></div></div>
+          }
         </div>
+      } @else if (filteredNews().length === 0) {
+        <div class="glass-panel news-empty">Live news is unavailable right now. Please check back in a few minutes.</div>
       } @else {
-        <div class="glass-panel news-list-panel">
-          <ol class="news-bullet-list">
-            @for (item of newsItems(); track item.id; let i = $index) {
-              <li class="news-bullet-item" [style.animationDelay.ms]="i * 80">
-                <span class="news-bullet-num">{{ i + 1 }}.</span>
-                <span class="news-bullet-date">{{ item.published_at }}</span>
-                <span class="news-bullet-text">{{ item.title }}</span>
-              </li>
-            }
-          </ol>
+        <div class="news-grid">
+          @for (item of filteredNews(); track item.id; let i = $index) {
+            <a class="news-card" [href]="item.url" target="_blank" rel="noopener noreferrer" [style.animationDelay.ms]="i * 45">
+              <span class="news-cat" [attr.data-cat]="item.category_id">{{ item.category }}</span>
+              <h3>{{ item.title }}</h3>
+              <span class="news-meta">{{ item.source }} <span aria-hidden="true">·</span> {{ timeAgo(item.published_at) }}</span>
+            </a>
+          }
         </div>
       }
+    </section>
+
+    <!-- Career outlook (computed from real job posts) -->
+    <section id="careers" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">Career Outlook</span>
+        <h2>Which career paths are hiring the most</h2>
+        @if (careers(); as c) {
+          <p>Share of real job posts that ask for each skill in {{ c.current_month }}, compared with {{ c.baseline_month }}.</p>
+        } @else {
+          <p>Share of real job posts that ask for each skill, this month vs. six months ago.</p>
+        }
+      </div>
+
+      <div class="glass-panel careers-panel">
+        @if (careersLoading()) {
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <div class="sk-line sk-sub"></div>
+          }
+        } @else if (!careers()?.careers?.length) {
+          <p class="news-empty">Career data is unavailable right now. Please check back later.</p>
+        } @else {
+          <ul class="career-list">
+            @for (job of careers()!.careers; track job.id) {
+              <li class="career-row">
+                <span class="career-name">{{ job.name }}</span>
+                <span class="career-bar" aria-hidden="true"><span [style.width.%]="(job.share / careerMax()) * 100"></span></span>
+                <span class="career-share">{{ job.share }}%</span>
+                <span class="career-trend" [attr.data-outlook]="job.outlook">
+                  {{ job.outlook === 'rising' ? '▲ Rising' : job.outlook === 'cooling' ? '▼ Cooling' : '● Steady' }}
+                  <small>{{ job.change > 0 ? '+' : '' }}{{ job.change }} pts</small>
+                </span>
+                <button type="button" class="career-cta" (click)="onCareerSelect(job.name)">Build path →</button>
+              </li>
+            }
+          </ul>
+          <p class="career-source">
+            Based on {{ careers()!.posts_analyzed }} job posts from
+            <a [href]="careers()!.source_url" target="_blank" rel="noopener noreferrer">{{ careers()!.source }}</a>.
+            A post can mention several skills. Updated {{ timeAgo(careers()!.updated_at!) }}.
+          </p>
+        }
+      </div>
     </section>
 
     <!-- Section 6: Final CTA & Simple Footer -->
@@ -461,7 +398,8 @@
       </div>
       <div class="footer-links">
         <a href="#popular-paths">Courses</a>
-        <a href="#how-it-works">How it works</a>
+        <a href="#tech-news">News</a>
+        <a href="#careers">Careers</a>
         <a href="http://127.0.0.1:8000/api/v1/docs/" target="_blank" rel="noopener noreferrer">API Docs</a>
         <a routerLink="/login">Login</a>
       </div>

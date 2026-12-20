@@ -1,5 +1,15 @@
 :root {
-  --bg-black: #000000;
+  /* "Midnight Aurora" palette — deep ink base, violet → cyan → rose light. */
+  --ink: #06060e;
+  --c-indigo: #6366f1;
+  --c-violet: #8b5cf6;
+  --c-violet-soft: #c4b5fd;
+  --c-cyan: #22d3ee;
+  --c-cyan-soft: #67e8f9;
+  --c-rose: #f472b6;
+  --grad-aurora: linear-gradient(110deg, #8b5cf6 0%, #6366f1 35%, #22d3ee 70%, #f472b6 100%);
+
+  --bg-black: #06060e;
   --surface-dark: #0a0912;
   --pill-bg: #121217;
   --glass-bg: rgba(18, 18, 28, 0.72);

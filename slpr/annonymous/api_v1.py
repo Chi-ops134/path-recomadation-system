@@ -22,7 +22,8 @@ from .jwt_auth import (
 )
 from .models import Course, LearningPath, StudentProfile
 from .serializers import CourseSerializer, LearningPathSerializer
-from .services import fetch_tech_news, generate_full_path
+from .market import fetch_career_outlook, fetch_daily_news
+from .services import generate_full_path
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +34,20 @@ class AIPreviewThrottle(throttling.AnonRateThrottle):
 
 class LoginRateThrottle(throttling.AnonRateThrottle):
     scope = 'login'
+
+
+class RegisterRateThrottle(throttling.AnonRateThrottle):
+    scope = 'register'
+
+
+class MarketDataThrottle(throttling.AnonRateThrottle):
+    """News and career data are cached, but cap scrapers hammering the endpoints."""
+    scope = 'market'
+
+
+def client_ip(request) -> str:
+    """Real client IP, honouring REST_FRAMEWORK['NUM_PROXIES'] (same logic as the throttles)."""
+    return throttling.BaseThrottle().get_ident(request) or 'unknown'
 
 
 def _serialize_user(user: User) -> dict:
@@ -65,13 +80,24 @@ def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
 
 
 class TechNewsAPIView(APIView):
+    """Today's IT headlines (AI, security, hiring, layoffs, languages), refreshed hourly."""
     authentication_classes = [JWTCookieOrHeaderAuthentication]
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [MarketDataThrottle]
 
     def get(self, request):
-        category = request.query_params.get('category', 'all')
-        items = fetch_tech_news(category=category)
-        return Response({'count': len(items), 'results': items})
+        data = fetch_daily_news(category=request.query_params.get('category', 'all'))
+        return Response({'count': len(data['results']), **data})
+
+
+class CareerOutlookAPIView(APIView):
+    """Demand for each career path in real job posts, this month vs ~6 months ago."""
+    authentication_classes = [JWTCookieOrHeaderAuthentication]
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [MarketDataThrottle]
+
+    def get(self, request):
+        return Response(fetch_career_outlook())
 
 
 class HealthCheckAPIView(APIView):
@@ -106,6 +132,7 @@ class HealthCheckAPIView(APIView):
 class RegisterAPIView(APIView):
     permission_classes = [permissions.AllowAny]
     authentication_classes = []
+    throttle_classes = [RegisterRateThrottle]
 
     @transaction.atomic
     def post(self, request):
@@ -164,7 +191,7 @@ class LoginAPIView(APIView):
     def post(self, request):
         username = (request.data.get('username') or '').strip()
         password = request.data.get('password') or ''
-        ip = request.META.get('REMOTE_ADDR', 'unknown')
+        ip = client_ip(request)
         lock_key = f'login_attempts:{ip}:{username.lower()}'
         attempts = cache.get(lock_key, 0)
 

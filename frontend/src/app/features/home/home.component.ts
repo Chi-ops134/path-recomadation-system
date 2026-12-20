@@ -3,7 +3,6 @@ import {
   Component,
   ElementRef,
   Inject,
-  OnDestroy,
   PLATFORM_ID,
   ViewChild,
   computed,
@@ -15,13 +14,13 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import gsap from 'gsap';
 import { NavbarComponent } from '../../shared/components/navbar/navbar.component';
-import { RobotSceneComponent } from '../../shared/components/robot-scene/robot-scene.component';
-import { Roadmap3dComponent } from '../../shared/components/roadmap-3d/roadmap-3d.component';
+import { Hero3dComponent } from '../../shared/components/hero-3d/hero-3d.component';
+import { AuroraBackgroundComponent } from '../../shared/components/aurora-background/aurora-background.component';
 import { RecommendationService } from '../../core/services/recommendation.service';
 import {
+  CareerOutlookResponse,
   LearningPathResponse,
   PopularPathItem,
-  RoadmapNode3D,
   TechNewsItem,
   YoutubeVideo,
 } from '../../core/models/learning-path.model';
@@ -34,18 +33,15 @@ import {
     FormsModule,
     RouterModule,
     NavbarComponent,
-    RobotSceneComponent,
-    Roadmap3dComponent,
+    Hero3dComponent,
+    AuroraBackgroundComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
 })
-export class HomeComponent implements AfterViewInit, OnDestroy {
+export class HomeComponent implements AfterViewInit {
   private readonly recService = inject(RecommendationService);
   private readonly isBrowser: boolean;
-
-  @ViewChild('howItWorksSection', { static: false })
-  howItWorksRef?: ElementRef<HTMLElement>;
 
   @ViewChild('resultsSection', { static: false })
   resultsRef?: ElementRef<HTMLElement>;
@@ -56,17 +52,21 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   readonly apiError = signal('');
   readonly isSearching = signal(false);
   readonly generatedPath = signal<LearningPathResponse | null>(null);
-  readonly howLineActive = signal(false);
   readonly cardTilts = signal<Record<string, string>>({});
   readonly newsItems = signal<TechNewsItem[]>([]);
-  readonly newsLoading = signal(false);
-  readonly newsCategory = signal<'all' | 'ai' | 'jobs' | 'layoffs'>('all');
-  readonly newsTabs: Array<{ id: 'all' | 'ai' | 'jobs' | 'layoffs'; label: string }> = [
-    { id: 'all', label: 'All Updates' },
-    { id: 'ai', label: 'AI & New Tech' },
-    { id: 'jobs', label: 'Job Market' },
-    { id: 'layoffs', label: 'Layoffs & Hiring' },
-  ];
+  readonly newsLoading = signal(true);
+  readonly newsCategory = signal<string>('all');
+  readonly newsCategories = signal<Array<{ id: string; label: string }>>([]);
+  readonly newsUpdatedAt = signal<string | null>(null);
+  readonly filteredNews = computed(() => {
+    const cat = this.newsCategory();
+    const items = this.newsItems();
+    return (cat === 'all' ? items : items.filter((i) => i.category_id === cat)).slice(0, 12);
+  });
+
+  readonly careers = signal<CareerOutlookResponse | null>(null);
+  readonly careersLoading = signal(true);
+  readonly careerMax = computed(() => Math.max(1, ...(this.careers()?.careers ?? []).map((c) => c.share)));
 
   readonly skillChips = ['Python', 'Web Dev', 'Data Science', 'UI/UX'];
   readonly levels: Array<{ id: 'beginner' | 'intermediate' | 'advanced'; label: string }> = [
@@ -122,75 +122,6 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     },
   ];
 
-  readonly roadmapNodes = computed<RoadmapNode3D[]>(() => {
-    const live = this.generatedPath();
-    if (!live || !live.roadmap_json?.weeks?.length) {
-      return [
-        {
-          id: 'sample-1',
-          step: 1,
-          title: 'Foundations',
-          courseName: 'HTML, Modern CSS & Git Essentials',
-          duration: '2 weeks',
-          state: 'done',
-          summary: 'Build responsive semantic layouts and version-control every project.',
-          topics: ['HTML5', 'CSS Grid', 'Git'],
-        },
-        {
-          id: 'sample-2',
-          step: 2,
-          title: 'Core Logic',
-          courseName: 'TypeScript & Async Web APIs',
-          duration: '3 weeks',
-          state: 'done',
-          summary: 'Master type-safe client logic, RxJS streams, and REST data handling.',
-          topics: ['TypeScript', 'RxJS', 'REST'],
-        },
-        {
-          id: 'sample-3',
-          step: 3,
-          title: '3D & UI',
-          courseName: 'Angular Standalone + Three.js WebGL',
-          duration: '3 weeks',
-          state: 'current',
-          summary: 'Design high-contrast interactive WebGL experiences and smooth UI motion.',
-          topics: ['Angular', 'Three.js', 'WebGL'],
-        },
-        {
-          id: 'sample-4',
-          step: 4,
-          title: 'Backend Scale',
-          courseName: 'Django REST, Redis & Rate Limiting',
-          duration: '2 weeks',
-          state: 'locked',
-          summary: 'Protect endpoints with JWT rotation, throttling, and fast Redis caching.',
-          topics: ['Django REST', 'Redis', 'JWT'],
-        },
-        {
-          id: 'sample-5',
-          step: 5,
-          title: 'Launch',
-          courseName: 'Testing, CI/CD & Production Deploy',
-          duration: '2 weeks',
-          state: 'locked',
-          summary: 'Ship tested builds automatically with GitHub Actions, HTTPS, and CDN.',
-          topics: ['Tests', 'GitHub Actions', 'HTTPS'],
-        },
-      ];
-    }
-
-    return live.roadmap_json.weeks.map((week, idx) => ({
-      id: `live-step-${idx + 1}`,
-      step: idx + 1,
-      title: week.week_range,
-      courseName: week.topic,
-      duration: week.week_range,
-      state: idx === 0 ? 'done' : idx === 1 ? 'current' : 'locked',
-      summary: week.description,
-      topics: week.resources.slice(0, 3),
-    }));
-  });
-
   readonly youtubeGroups = computed(() => {
     const path = this.generatedPath();
     if (!path?.youtube_json) return [] as Array<{ week: string; videos: YoutubeVideo[] }>;
@@ -198,8 +129,6 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
       .filter(([, videos]) => Array.isArray(videos) && videos.length > 0)
       .map(([week, videos]) => ({ week, videos }));
   });
-
-  private intersectionObserver?: IntersectionObserver;
 
   constructor(@Inject(PLATFORM_ID) platformId: object) {
     this.isBrowser = isPlatformBrowser(platformId);
@@ -223,35 +152,52 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
       });
     }
 
-    if (typeof IntersectionObserver !== 'undefined' && this.howItWorksRef?.nativeElement) {
-      this.intersectionObserver = new IntersectionObserver(
-        (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
-            this.howLineActive.set(true);
-          }
-        },
-        { threshold: 0.3 }
-      );
-      this.intersectionObserver.observe(this.howItWorksRef.nativeElement);
-    } else {
-      this.howLineActive.set(true);
-    }
-
-    this.loadTechNews('all');
+    this.loadTechNews();
+    this.loadCareers();
   }
 
-  loadTechNews(category: 'all' | 'ai' | 'jobs' | 'layoffs'): void {
-    this.newsCategory.set(category);
+  loadTechNews(): void {
     this.newsLoading.set(true);
-    this.recService.getTechNews(category).subscribe({
+    this.recService.getTechNews('all').subscribe({
       next: (res) => {
-        this.newsItems.set((res.results || []).slice(0, 10));
+        this.newsItems.set(res.results || []);
+        this.newsCategories.set(res.categories || []);
+        this.newsUpdatedAt.set(res.updated_at);
         this.newsLoading.set(false);
       },
-      error: () => {
-        this.newsLoading.set(false);
-      },
+      error: () => this.newsLoading.set(false),
     });
+  }
+
+  loadCareers(): void {
+    this.careersLoading.set(true);
+    this.recService.getCareerOutlook().subscribe({
+      next: (res) => {
+        this.careers.set(res);
+        this.careersLoading.set(false);
+      },
+      error: () => this.careersLoading.set(false),
+    });
+  }
+
+  onCareerSelect(name: string): void {
+    this.goalInput.set(`${name} career path`);
+    this.validationError.set('');
+    this.scrollToSearch();
+    this.onSearchSubmit();
+  }
+
+  /** "5 min ago", "3 h ago", "2 days ago". */
+  timeAgo(iso: string): string {
+    const diff = Date.now() - new Date(iso).getTime();
+    if (!Number.isFinite(diff)) return '';
+    const min = Math.max(0, Math.round(diff / 60000));
+    if (min < 1) return 'just now';
+    if (min < 60) return `${min} min ago`;
+    const h = Math.round(min / 60);
+    if (h < 24) return `${h} h ago`;
+    const d = Math.round(h / 24);
+    return d === 1 ? 'yesterday' : `${d} days ago`;
   }
 
   onSearchSubmit(): void {
@@ -299,15 +245,6 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     this.onSearchSubmit();
   }
 
-  onStartRoadmapNode(node: RoadmapNode3D): void {
-    if (!this.generatedPath()) {
-      this.goalInput.set(node.courseName);
-      this.onSearchSubmit();
-    } else {
-      this.resultsRef?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
-
   onCardMouseMove(event: MouseEvent, cardId: string): void {
     if (!this.isBrowser) return;
     if (
@@ -340,9 +277,5 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
     const input = document.getElementById('hero-goal-input');
     input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     input?.focus();
-  }
-
-  ngOnDestroy(): void {
-    this.intersectionObserver?.disconnect();
   }
 }

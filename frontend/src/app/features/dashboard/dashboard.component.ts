@@ -6,12 +6,14 @@ import { AuthService } from '../../core/services/auth.service';
 import { RecommendationService } from '../../core/services/recommendation.service';
 import { LearningPathResponse } from '../../core/models/learning-path.model';
 import { NavbarComponent } from '../../shared/components/navbar/navbar.component';
+import { AuroraBackgroundComponent } from '../../shared/components/aurora-background/aurora-background.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, NavbarComponent],
+  imports: [CommonModule, FormsModule, RouterModule, NavbarComponent, AuroraBackgroundComponent],
   template: `
+    <app-aurora-background [intensity]="0.75" />
     <div class="dash-page">
       <app-navbar />
       <main class="dash-wrap">
@@ -59,7 +61,7 @@ import { NavbarComponent } from '../../shared/components/navbar/navbar.component
     </div>
   `,
   styles: [`
-    .dash-page { min-height: 100vh; background: radial-gradient(circle at 50% 0%, #1a0b3b 0%, #000000 55%); }
+    .dash-page { position: relative; z-index: 1; min-height: 100vh; background: transparent; }
     .dash-wrap { max-width: 1100px; margin: 0 auto; padding: 36px 20px 64px; }
     .dash-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
     .kicker { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: #a78bfa; font-weight: 600; }

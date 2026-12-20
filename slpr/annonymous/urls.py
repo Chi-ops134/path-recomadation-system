@@ -38,6 +38,7 @@ urlpatterns = [
     path('api/v1/auth/me/', api_v1.MeAPIView.as_view(), name='api-v1-me'),
     path('api/v1/recommendations/preview/', api_v1.RecommendationPreviewAPIView.as_view(), name='api-v1-preview'),
     path('api/v1/news/', api_v1.TechNewsAPIView.as_view(), name='api-v1-news'),
+    path('api/v1/careers/outlook/', api_v1.CareerOutlookAPIView.as_view(), name='api-v1-career-outlook'),
     path('api/v1/paths/', api_v1.LearningPathListCreateAPIView.as_view(), name='api-v1-paths'),
     path('api/v1/paths/<int:pk>/', api_v1.LearningPathDetailAPIView.as_view(), name='api-v1-path-detail'),
     path('api/v1/courses/', api_v1.CourseCatalogAPIView.as_view(), name='api-v1-courses'),

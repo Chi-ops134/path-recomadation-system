@@ -48,27 +48,38 @@ export interface PopularPathItem {
   description: string;
 }
 
-export interface RoadmapNode3D {
-  id: string;
-  step: number;
-  title: string;
-  courseName: string;
-  duration: string;
-  state: 'done' | 'current' | 'locked';
-  summary: string;
-  topics: string[];
-}
-
 export interface TechNewsItem {
   id: string;
   title: string;
   url: string;
   source: string;
   category: string;
+  category_id: string;
   published_at: string;
 }
 
 export interface TechNewsResponse {
   count: number;
+  updated_at: string | null;
+  categories: Array<{ id: string; label: string }>;
   results: TechNewsItem[];
+}
+
+export interface CareerTrend {
+  id: string;
+  name: string;
+  share: number;
+  previous_share: number;
+  change: number;
+  outlook: 'rising' | 'steady' | 'cooling';
+}
+
+export interface CareerOutlookResponse {
+  updated_at: string | null;
+  source?: string;
+  source_url?: string;
+  current_month?: string;
+  baseline_month?: string;
+  posts_analyzed?: number;
+  careers: CareerTrend[];
 }

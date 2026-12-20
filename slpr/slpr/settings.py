@@ -69,12 +69,30 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'slpr.wsgi.application'
 
+def _env_bool(name: str, default: bool) -> bool:
+    value = os.getenv(name)
+    return default if value is None else value.strip().lower() in ('1', 'true', 'yes')
+
+
 DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
-if DATABASE_URL and importlib.util.find_spec('dj_database_url'):
+if DATABASE_URL:
+    # Fail loudly rather than silently falling back to a throwaway SQLite file in production.
     import dj_database_url
     DATABASES = {
-        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600, ssl_require=not DEBUG)
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            # Reuse connections between requests; health-check them so a DB restart doesn't break workers.
+            conn_max_age=int(os.getenv('DB_CONN_MAX_AGE', '60')),
+            conn_health_checks=True,
+            # Managed Postgres (Neon/Supabase/Render) needs SSL; a private Docker network does not.
+            ssl_require=_env_bool('DATABASE_SSL_REQUIRE', not DEBUG),
+        )
     }
+    if 'postgresql' in DATABASES['default'].get('ENGINE', ''):
+        # Kill runaway queries instead of letting them pile up under load.
+        DATABASES['default'].setdefault('OPTIONS', {})['options'] = (
+            f"-c statement_timeout={int(os.getenv('DB_STATEMENT_TIMEOUT_MS', '15000'))}"
+        )
 else:
     DATABASES = {
         'default': {
@@ -89,6 +107,8 @@ if REDIS_URL:
         'default': {
             'BACKEND': 'django.core.cache.backends.redis.RedisCache',
             'LOCATION': REDIS_URL,
+            'KEY_PREFIX': 'learnpath',
+            'OPTIONS': {'socket_connect_timeout': 2, 'socket_timeout': 2},
         }
     }
 else:
@@ -112,11 +132,17 @@ REST_FRAMEWORK = {
         'rest_framework.throttling.UserRateThrottle',
     ],
     'DEFAULT_THROTTLE_RATES': {
-        'anon': '60/min',
-        'user': '180/min',
-        'ai_preview': '15/min',
-        'login': '10/min',
+        'anon': os.getenv('THROTTLE_ANON', '60/min'),
+        'user': os.getenv('THROTTLE_USER', '180/min'),
+        'ai_preview': os.getenv('THROTTLE_AI_PREVIEW', '15/min'),
+        'login': os.getenv('THROTTLE_LOGIN', '10/min'),
+        'register': os.getenv('THROTTLE_REGISTER', '10/hour'),
+        'market': os.getenv('THROTTLE_MARKET', '30/min'),
     },
+    # Number of trusted reverse proxies (load balancer) in front of Django. Throttles and the
+    # login lockout use the client IP the last proxy appended to X-Forwarded-For, so a client
+    # cannot spoof it, and everyone behind the load balancer is not treated as one IP.
+    'NUM_PROXIES': int(os.getenv('NUM_PROXIES', '0')) or None,
 }
 
 AUTH_PASSWORD_VALIDATORS = [

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { LearningPathResponse, TechNewsResponse } from '../models/learning-path.model';
+import { CareerOutlookResponse, LearningPathResponse, TechNewsResponse } from '../models/learning-path.model';
 import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
@@ -50,5 +50,9 @@ export class RecommendationService {
     return this.http.get<TechNewsResponse>('/api/v1/news/', {
       params: { category },
     });
+  }
+
+  getCareerOutlook(): Observable<CareerOutlookResponse> {
+    return this.http.get<CareerOutlookResponse>('/api/v1/careers/outlook/');
   }
 }

@@ -1,0 +1,9 @@
+# Never bake secrets or local data into the image; pass them as environment variables.
+.env
+.env.*
+!.env.example
+db.sqlite3
+media/
+staticfiles/
+__pycache__/
+*.pyc
