@@ -1,12 +1,14 @@
 # LearnPath AI — Full-Stack 3D Career & Learning Path Platform
 
+**🔗 Live site: [learnpath-ai-84wh.onrender.com](https://learnpath-ai-84wh.onrender.com)** (free hosting: the first load of news and roadmaps can take about a minute)
+
 An AI-powered personalized learning path platform built with **Angular 21 + Three.js (WebGL) + GSAP** on the frontend and **Django 6 + Django REST Framework** on the backend, integrating Groq LLM roadmaps and YouTube Data API v3 tutorials.
 
 ---
 
 ## Architecture Overview
 
-- **Frontend (`frontend/`)**: Angular 21 standalone components, lazy-loaded routes (`/`, `/login`, `/register`, `/dashboard`), a full-screen WebGL aurora + starfield background with a cursor light (`AuroraBackgroundComponent`), interactive Three.js sculptures (`Hero3dComponent`: morphing liquid-glass orb, iridescent knot, wireframe crystal), and GSAP entrance animations.
+- **Frontend (`frontend/`)**: Angular 21 standalone components, lazy-loaded routes (`/`, `/login`, `/register`, `/dashboard`), a full-screen WebGL aurora + starfield background with a cursor light (`AuroraBackgroundComponent`), interactive Three.js sculptures (`Hero3dComponent`: faceted gem, iridescent knot, wireframe crystal), and GSAP entrance animations.
 - **Live IT market data**: `/api/v1/news/` returns today's real headlines (AI, cyber security, hiring, layoffs, languages) from Google News RSS + Hacker News, refreshed hourly; `/api/v1/careers/outlook/` ranks career paths by their share of real job posts in Hacker News' monthly "Who is hiring?" thread vs. six months earlier.
 - **Backend (`slpr/`)**: Django 6 + DRF `/api/v1/` with JWT authentication + HttpOnly refresh token rotation, brute-force login lockout, DRF throttling, Redis-ready caching (`REDIS_URL` with `LocMemCache` local fallback), CORS + security headers middleware, and OpenAPI/Swagger UI (`/api/v1/docs/`).
 
