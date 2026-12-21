@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "D:\\lerningpathrecomendation\\env_student\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "D:\\lerningpathrecomendation\\slpr\\manage.py",
+        "runserver",
+        "127.0.0.1:8000",
+        "--noreload"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "D:\\lerningpathrecomendation\\frontend",
+        "run",
+        "start",
+        "--",
+        "--port",
+        "4200"
+      ],
+      "port": 4200
+    }
+  ]
+}
