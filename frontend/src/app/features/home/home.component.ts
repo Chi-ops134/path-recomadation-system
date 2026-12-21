@@ -124,10 +124,17 @@ export class HomeComponent implements AfterViewInit {
 
   readonly youtubeGroups = computed(() => {
     const path = this.generatedPath();
-    if (!path?.youtube_json) return [] as Array<{ week: string; videos: YoutubeVideo[] }>;
-    return Object.entries(path.youtube_json)
-      .filter(([, videos]) => Array.isArray(videos) && videos.length > 0)
-      .map(([week, videos]) => ({ week, videos }));
+    if (!path) return [] as Array<{ week: string; topic: string; videos: YoutubeVideo[]; searchUrl: string }>;
+    // Every week gets an entry: when the API returned no videos, the template links to a YouTube search.
+    return path.roadmap_json.weeks.map((week) => {
+      const query = week.youtube_search || `${path.goal} ${week.topic}`;
+      return {
+        week: week.week_range,
+        topic: week.topic,
+        videos: path.youtube_json?.[week.week_range] ?? [],
+        searchUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`,
+      };
+    });
   });
 
   constructor(@Inject(PLATFORM_ID) platformId: object) {

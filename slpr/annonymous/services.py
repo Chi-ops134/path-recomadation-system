@@ -216,6 +216,8 @@ def generate_full_path(student, goal: str, use_cache: bool = True) -> tuple[dict
                 all_videos[week_range] = videos
 
     if use_cache:
-        cache.set(cache_key, {"roadmap": roadmap, "videos": all_videos}, timeout=1800)
+        # Keep incomplete results only briefly, so videos appear soon after an API hiccup.
+        complete = bool(all_videos) and all(all_videos.values())
+        cache.set(cache_key, {"roadmap": roadmap, "videos": all_videos}, timeout=1800 if complete else 60)
 
     return roadmap, all_videos, False
