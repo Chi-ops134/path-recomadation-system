@@ -1,7 +1,6 @@
 # Render Blueprint: Django API (free plan).
-# Render allows only ONE free PostgreSQL and ONE free Key Value (Redis) per account,
-# so this Blueprint reuses the ones you already have: paste their *Internal* URLs
-# into DATABASE_URL and REDIS_URL when asked (Render dashboard -> the database -> Connect).
+# The database is a free Neon PostgreSQL (Render allows only one free database per
+# account): paste Neon's connection string into DATABASE_URL. REDIS_URL is optional.
 # Deploy: Render dashboard -> New -> Blueprint -> pick this repository.
 # You will be asked for the values marked `sync: false` (API keys, Vercel URL).
 
@@ -32,8 +31,8 @@ services:
       - key: YOUTUBE_API_KEY
         sync: false
       - key: DATABASE_URL
-        sync: false            # Internal Database URL of your existing Render PostgreSQL
+        sync: false            # Neon connection string (postgresql://...neon.tech/...?sslmode=require)
       - key: DATABASE_SSL_REQUIRE
-        value: "False"         # internal URL stays on Render's private network
+        value: "True"          # Neon is reached over the public internet
       - key: REDIS_URL
         sync: false            # Internal URL of your existing Key Value; leave empty to use in-memory cache

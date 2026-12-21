@@ -88,7 +88,9 @@ if DATABASE_URL:
             ssl_require=_env_bool('DATABASE_SSL_REQUIRE', not DEBUG),
         )
     }
-    if 'postgresql' in DATABASES['default'].get('ENGINE', ''):
+    # Connection poolers (PgBouncer, e.g. Neon's "-pooler" host) reject the `options` startup parameter.
+    _is_pooled = '-pooler' in (DATABASES['default'].get('HOST') or '')
+    if 'postgresql' in DATABASES['default'].get('ENGINE', '') and not _is_pooled:
         # Kill runaway queries instead of letting them pile up under load.
         DATABASES['default'].setdefault('OPTIONS', {})['options'] = (
             f"-c statement_timeout={int(os.getenv('DB_STATEMENT_TIMEOUT_MS', '15000'))}"
