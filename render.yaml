@@ -20,8 +20,10 @@ services:
     runtime: python
     plan: free
     rootDir: slpr
-    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
-    startCommand: gunicorn slpr.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 --max-requests 1000 --max-requests-jitter 100
+    # The private database URL is only reachable at runtime (not during the build),
+    # so migrations run just before Gunicorn starts.
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && gunicorn slpr.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 --max-requests 1000 --max-requests-jitter 100
     healthCheckPath: /api/v1/health/
     envVars:
       - key: PYTHON_VERSION
