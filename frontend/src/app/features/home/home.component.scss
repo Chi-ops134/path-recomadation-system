@@ -412,6 +412,8 @@
 }
 
 .week-glass-card {
+  display: flex;
+  flex-direction: column;
   padding: 20px;
   border-radius: 20px;
   background: rgba(255, 255, 255, 0.04);
@@ -419,7 +421,7 @@
 }
 
 .week-badge {
-  display: inline-block;
+  align-self: flex-start;
   font-size: 0.76rem;
   font-weight: 600;
   color: #a78bfa;
@@ -495,105 +497,86 @@
   color: #d0d3e8;
 }
 
-.youtube-block {
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
+/* Best video inside each step card */
+.step-video,
+.step-video-search {
+  margin-top: auto;
+  color: #ffffff;
+  text-decoration: none;
 }
 
-.yt-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 16px;
-}
-
-.yt-head h3 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 500;
-}
-
-.yt-head span {
-  font-size: 0.84rem;
-  color: #9b9fb8;
-}
-
-.yt-groups {
+.step-video {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  padding-top: 18px;
 }
 
-.yt-week-label {
-  display: inline-block;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #7dd3fc;
+.step-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
   margin-bottom: 10px;
-}
-
-.yt-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 14px;
-}
-
-.yt-card {
-  display: flex;
-  flex-direction: column;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.yt-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(167, 139, 250, 0.55);
-}
-
-.yt-card img {
+.step-thumb img {
   width: 100%;
-  height: 145px;
+  height: 100%;
   object-fit: cover;
+  transition: transform 0.35s ease;
 }
 
-.yt-search-card {
-  flex-direction: row;
-  align-items: center;
-  gap: 14px;
-  padding: 14px;
-}
-
-.yt-play {
-  flex: none;
+.step-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 46px;
+  height: 46px;
+  padding-left: 3px;
+  border-radius: 50%;
+  background: rgba(8, 8, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  transition: background 0.2s ease;
+}
+
+.step-video:hover .step-thumb img {
+  transform: scale(1.05);
+}
+
+.step-video:hover .step-play {
   background: #ff0033;
-  color: #fff;
-  font-size: 16px;
 }
 
-.yt-card-body {
-  padding: 12px 14px;
+.step-video-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #7dd3fc;
+  margin-bottom: 4px;
 }
 
-.yt-card-body h4 {
-  margin: 0 0 6px;
+.step-video-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   font-size: 0.88rem;
-  font-weight: 500;
-  color: #ffffff;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
-.yt-card-body span {
+.step-video-channel {
+  margin-top: 4px;
   font-size: 0.76rem;
   color: #9b9fb8;
+}
+
+.step-video-search {
+  padding-top: 18px;
+  font-size: 0.84rem;
+  color: #7dd3fc;
 }
 
 /* Popular Paths */

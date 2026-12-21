@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from django.contrib.auth.models import User
 from django.conf import settings
 from django.core.cache import cache
@@ -7,6 +7,7 @@ from rest_framework import status
 from rest_framework.settings import api_settings
 from rest_framework.test import APIClient
 
+from annonymous import videos
 from annonymous.models import LearningPath, StudentProfile
 
 
@@ -253,3 +254,58 @@ class ProxyAwareRateLimitTests(TestCase):
                 )
             finally:
                 api_settings.reload()
+
+
+@override_settings(YOUTUBE_API_KEY='test-key')
+class BestVideoTests(TestCase):
+    """Each step gets one relevant, well-received video, and no video is repeated."""
+
+    def setUp(self):
+        cache.clear()
+
+    @staticmethod
+    def _item(video_id, title, views, duration='PT2H', language='en'):
+        return {
+            'id': video_id,
+            'snippet': {'title': title, 'channelTitle': 'Channel', 'publishedAt': '2025-06-01T00:00:00Z',
+                        'defaultAudioLanguage': language},
+            'statistics': {'viewCount': str(views), 'likeCount': str(views // 30)},
+            'contentDetails': {'duration': duration},
+        }
+
+    def _youtube(self, items):
+        def fake_get(url, **kwargs):
+            response = MagicMock()
+            response.json.return_value = (
+                {'items': [{'id': {'videoId': i['id']}} for i in items]} if url.endswith('/search') else {'items': items}
+            )
+            return response
+        return patch('annonymous.videos.requests.get', side_effect=fake_get)
+
+    def test_prefers_on_topic_popular_video_and_skips_shorts_and_other_languages(self):
+        items = [
+            self._item('short', 'Kafka Streaming', 9_000_000, duration='PT45S'),
+            self._item('tamil', 'Kafka Streaming in Tamil', 9_000_000),
+            self._item('french', 'Kafka Streaming', 9_000_000, language='fr'),
+            self._item('offtopic', 'My day at the office', 9_000_000),
+            self._item('small', 'Kafka Streaming', 1_200),
+            self._item('best', 'Kafka Streaming Full Course', 2_000_000),
+        ]
+        with self._youtube(items):
+            ids = [v['video_id'] for v in videos.fetch_youtube_videos('kafka streaming')]
+        self.assertEqual(ids[0], 'best')
+        self.assertEqual(set(ids), {'best', 'small', 'offtopic'})
+
+    def test_one_video_per_week_without_repeats(self):
+        weeks = [{'week_range': f'Week {n}', 'topic': 'Kafka'} for n in (1, 2)]
+        with self._youtube([self._item('a', 'Kafka', 900_000), self._item('b', 'Kafka', 90_000)]):
+            result = videos.best_video_per_week('kafka', weeks)
+        self.assertEqual([[v['video_id'] for v in result[w['week_range']]] for w in weeks], [['a'], ['b']])
+
+    @override_settings(YOUTUBE_API_KEY=None)
+    def test_library_is_used_without_a_key(self):
+        weeks = [{'week_range': f'Week {n}', 'topic': 'x'} for n in range(1, 5)]
+        result = videos.best_video_per_week('Data Engineer', weeks)
+        ids = [result[w['week_range']][0]['video_id'] for w in weeks]
+        self.assertEqual(len(set(ids)), 4)
+        self.assertEqual(videos.best_video_per_week('playing guitar', weeks[:1]), {'Week 1': []})

@@ -1,13 +1,12 @@
-from concurrent.futures import ThreadPoolExecutor
 import hashlib
-import html
 import json
 import logging
 import re
-import requests
 from groq import Groq
 from django.conf import settings
 from django.core.cache import cache
+
+from .videos import best_video_per_week
 
 logger = logging.getLogger(__name__)
 
@@ -120,7 +119,7 @@ Respond ONLY with this exact JSON format (no extra text):
       "topic": "Topic Name",
       "description": "What to learn and why",
       "resources": ["Resource 1", "Resource 2"],
-      "youtube_search": "exact search query for YouTube"
+      "youtube_search": "specific YouTube search for the one best tutorial on this topic, naming the technology"
     }}
   ],
   "skills_gained": ["skill1", "skill2"],
@@ -142,57 +141,10 @@ Respond ONLY with this exact JSON format (no extra text):
         return _build_fallback_roadmap(goal, level)
 
 
-def fetch_youtube_videos(query: str, max_results: int = 2) -> list[dict]:
-    cache_key = "yt2:" + hashlib.sha256(f"{query.lower().strip()}:{max_results}".encode()).hexdigest()
-    cached = cache.get(cache_key)
-    if cached is not None:
-        return cached
-
-    api_key = getattr(settings, "YOUTUBE_API_KEY", None)
-    if not api_key:
-        return []
-
-    try:
-        url = "https://www.googleapis.com/youtube/v3/search"
-        params = {
-            "q": f"{query} free full tutorial",
-            "type": "video",
-            "key": api_key,
-            "maxResults": max_results,
-            "part": "snippet",
-            "order": "relevance",
-        }
-        response = requests.get(url, params=params, timeout=8)
-        response.raise_for_status()
-        data = response.json()
-        videos = []
-        for item in data.get("items", []):
-            vid_id = item.get("id", {}).get("videoId")
-            snip = item.get("snippet", {})
-            if not vid_id:
-                continue
-            thumb = (
-                snip.get("thumbnails", {}).get("medium", {}).get("url")
-                or f"https://i.ytimg.com/vi/{vid_id}/mqdefault.jpg"
-            )
-            videos.append({
-                "title": html.unescape(snip.get("title", "Tutorial Video")),
-                "channel": html.unescape(snip.get("channelTitle", "YouTube")),
-                "thumbnail": thumb,
-                "url": f"https://www.youtube.com/watch?v={vid_id}",
-                "video_id": vid_id,
-            })
-        cache.set(cache_key, videos, timeout=3600)
-        return videos
-    except Exception as exc:
-        logger.warning("YouTube API error for query '%s': %s", query, exc)
-        return []
-
-
 def generate_full_path(student, goal: str, use_cache: bool = True) -> tuple[dict, dict, bool]:
     level = _profile_attr(student, "experience_level", "beginner")
     skills = _profile_attr(student, "skills", "")
-    cache_key = "path2:" + hashlib.sha256(
+    cache_key = "path3:" + hashlib.sha256(
         f"{goal.lower().strip()}|{level.lower()}|{skills.lower()}".encode()
     ).hexdigest()
 
@@ -202,18 +154,7 @@ def generate_full_path(student, goal: str, use_cache: bool = True) -> tuple[dict
             return cached["roadmap"], cached["videos"], True
 
     roadmap = generate_roadmap(student, goal)
-    weeks = roadmap.get("weeks", [])
-    all_videos: dict[str, list[dict]] = {}
-
-    def _fetch_for_week(week: dict) -> tuple[str, list[dict]]:
-        week_range = week.get("week_range", "Week 1")
-        search_query = week.get("youtube_search") or week.get("topic") or goal
-        return week_range, fetch_youtube_videos(search_query, max_results=2)
-
-    if weeks:
-        with ThreadPoolExecutor(max_workers=min(4, len(weeks))) as pool:
-            for week_range, videos in pool.map(_fetch_for_week, weeks):
-                all_videos[week_range] = videos
+    all_videos = best_video_per_week(goal, roadmap.get("weeks", []))
 
     if use_cache:
         # Keep incomplete results only briefly, so videos appear soon after an API hiccup.

@@ -176,7 +176,8 @@
 
             <!-- Week-by-Week Roadmap Cards -->
             <div class="weeks-grid">
-              @for (week of result.roadmap_json.weeks; track week.week_range) {
+              @for (step of steps(); track $index) {
+                @let week = step.week;
                 <article class="week-glass-card">
                   <span class="week-badge">{{ week.week_range }}</span>
                   <h3>{{ week.topic }}</h3>
@@ -186,6 +187,21 @@
                       <span class="resource-chip">{{ res }}</span>
                     }
                   </div>
+                  @if (step.video; as video) {
+                    <a [href]="video.url" target="_blank" rel="noopener noreferrer" class="step-video">
+                      <span class="step-thumb">
+                        <img [src]="video.thumbnail" alt="" loading="lazy" />
+                        <span class="step-play" aria-hidden="true">▶</span>
+                      </span>
+                      <span class="step-video-label">Best video for this step</span>
+                      <span class="step-video-title">{{ video.title }}</span>
+                      <span class="step-video-channel">{{ video.channel }}</span>
+                    </a>
+                  } @else {
+                    <a [href]="step.searchUrl" target="_blank" rel="noopener noreferrer" class="step-video-search">
+                      ▶ Find a video on YouTube
+                    </a>
+                  }
                 </article>
               }
             </div>
@@ -205,52 +221,6 @@
                 <p>{{ result.roadmap_json.final_outcome }}</p>
               </div>
             </div>
-
-            <!-- Curated YouTube Videos -->
-            @if (youtubeGroups().length) {
-              <div class="youtube-block">
-                <div class="yt-head">
-                  <h3>Free YouTube Tutorials</h3>
-                  <span>For each step of your path</span>
-                </div>
-                <div class="yt-groups">
-                  @for (group of youtubeGroups(); track group.week) {
-                    <div class="yt-week-group">
-                      <span class="yt-week-label">{{ group.week }}</span>
-                      <div class="yt-cards">
-                        @for (video of group.videos; track video.video_id) {
-                          <a
-                            [href]="video.url"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="yt-card"
-                          >
-                            <img [src]="video.thumbnail" [alt]="video.title" loading="lazy" />
-                            <div class="yt-card-body">
-                              <h4>{{ video.title }}</h4>
-                              <span>{{ video.channel }}</span>
-                            </div>
-                          </a>
-                        } @empty {
-                          <a
-                            [href]="group.searchUrl"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="yt-card yt-search-card"
-                          >
-                            <span class="yt-play" aria-hidden="true">▶</span>
-                            <div class="yt-card-body">
-                              <h4>{{ group.topic }}</h4>
-                              <span>Find tutorials on YouTube →</span>
-                            </div>
-                          </a>
-                        }
-                      </div>
-                    </div>
-                  }
-                </div>
-              </div>
-            }
           </div>
         }
       </section>

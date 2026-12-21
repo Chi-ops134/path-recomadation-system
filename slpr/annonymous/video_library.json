@@ -1,0 +1,392 @@
+[
+  {
+    "name": "Data Engineering",
+    "match": "data engineer|etl|airflow|spark",
+    "videos": [
+      {
+        "id": "ZRz-7E-7X7c",
+        "title": "Fundamentals of Data Engineering Masterclass (From SCRATCH!)",
+        "channel": "Ansh Lamba"
+      },
+      {
+        "id": "hf2go3E2m8g",
+        "title": "Fundamentals Of Data Engineering Masterclass",
+        "channel": "Darshil Parmar"
+      },
+      {
+        "id": "U6ZUKWdfSLY",
+        "title": "End to End Data Engineering Project using Databricks Free Edition | FMCG Domain",
+        "channel": "codebasics"
+      },
+      {
+        "id": "9b3FfBNN98k",
+        "title": "PySpark Interview Questions That DESTROY 90% Candidates 😱 | Data Engineering Interview Prep (2026)",
+        "channel": "Be a Programmer"
+      }
+    ]
+  },
+  {
+    "name": "Data Analyst",
+    "match": "data analy|power bi|tableau|excel",
+    "videos": [
+      {
+        "id": "XbyiTh-6k9Q",
+        "title": "Excel Tutorial from Basic to Advanced for Data Analyst📊 | Learn excel in 2025",
+        "channel": "Satish Dhawale"
+      },
+      {
+        "id": "HXV3zeQKqGY",
+        "title": "SQL Tutorial - Full Database Course for Beginners",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "tTtI2arH214",
+        "title": "Complete Data Analytics Portfolio Project | Learn How Data Analyst Work (Python + SQL)",
+        "channel": "Rishabh Mishra"
+      },
+      {
+        "id": "LVhZs_hTI5U",
+        "title": "32 Basic Data Analyst Interview Questions | Conceptual, General and Situational Questions & Answers✅",
+        "channel": "CareerRide"
+      }
+    ]
+  },
+  {
+    "name": "Machine Learning",
+    "match": "machine learning|deep learning|\\bml\\b|\\bai\\b|artificial intel|llm|gen ?ai",
+    "videos": [
+      {
+        "id": "i_LwzRVP7bg",
+        "title": "Machine Learning for Everybody – Full Course",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "V_xro1bcAuA",
+        "title": "PyTorch for Deep Learning & Machine Learning – Full Course",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "Hr06nSA-qww",
+        "title": "Build Your First Machine Learning Project [Full Beginner Walkthrough]",
+        "channel": "Dataquest"
+      },
+      {
+        "id": "9jaURNOC6vY",
+        "title": "Top 30 Machine Learning Interview Questions 2025 | ML Interview Questions And Answers | Intellipaat",
+        "channel": "Intellipaat"
+      }
+    ]
+  },
+  {
+    "name": "Data Science",
+    "match": "data scien|pandas",
+    "videos": [
+      {
+        "id": "xPh5ihBWang",
+        "title": "Data Science & AI Full Course - Learn Data Science in 12 Hour | Data Science For Beginners | Edureka",
+        "channel": "edureka!"
+      },
+      {
+        "id": "K9teElePNkk",
+        "title": "Statistics - A Full Lecture to learn Data Science (2025 Version)",
+        "channel": "numiqo"
+      },
+      {
+        "id": "7eh4d6sabA0",
+        "title": "Python Machine Learning Tutorial (Data Science)",
+        "channel": "Programming with Mosh"
+      },
+      {
+        "id": "vtCwJKUhizg",
+        "title": "Data Science Interview Questions | Data Science Interview Questions And Answers | Simplilearn",
+        "channel": "Simplilearn"
+      }
+    ]
+  },
+  {
+    "name": "Cyber Security",
+    "match": "cyber|security|hacking|penetration",
+    "videos": [
+      {
+        "id": "v3iUx2SNspY",
+        "title": "Cyber Security Full Course for Beginners in 11 Hours - 2025 Edition",
+        "channel": "WsCube Cyber Security"
+      },
+      {
+        "id": "_fx7SvAOBLI",
+        "title": "Cyber Security Complete Course | Fundamentals, Threats, Phishing & Malware | Part 1",
+        "channel": "Gate Smashers"
+      },
+      {
+        "id": "TZIdmKreRmU",
+        "title": "5 Cyber Security Projects That Can Help You Get Hired",
+        "channel": "WsCube Cyber Security"
+      },
+      {
+        "id": "v0el2gamx0Q",
+        "title": "Top 30 Cyber Security Interview Questions & Answers 2025 | Cyber Security Job Interview| Intellipaat",
+        "channel": "Intellipaat"
+      }
+    ]
+  },
+  {
+    "name": "DevOps",
+    "match": "devops|cloud|\\baws\\b|azure|kubernetes|docker|\\bsre\\b",
+    "videos": [
+      {
+        "id": "saWZQr0RMpw",
+        "title": "Devops Full Course (2025) | DevOps Course FREE | Intellipaat",
+        "channel": "Intellipaat"
+      },
+      {
+        "id": "H5FAxTBuNM8",
+        "title": "DevOps from Zero to Hero: Build and Deploy a Production API",
+        "channel": "JavaScript Mastery"
+      },
+      {
+        "id": "llBvl_iSLDw",
+        "title": "DevOps Project Setup with Jenkins, Docker & Kubernetes: Complete Guide",
+        "channel": "Ashok IT"
+      },
+      {
+        "id": "GX6fOvaS0Xs",
+        "title": "DevOps Interview Questions and Answers for Freshers and Experienced in 2025",
+        "channel": "Cloud Champ"
+      }
+    ]
+  },
+  {
+    "name": "UI UX Design",
+    "match": "\\bui\\b|\\bux\\b|figma|product design",
+    "videos": [
+      {
+        "id": "truRwcI7-kg",
+        "title": "UI/UX Design Full Course for Beginners 2025 | Lets Uncover",
+        "channel": "Lets Uncover"
+      },
+      {
+        "id": "c9Wg6Cb_YlU",
+        "title": "UI / UX Design Tutorial – Wireframe, Mockup & Design in Figma",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "FTFaQWZBqQ8",
+        "title": "Figma UI Design Tutorial: Get Started in Just 24 Minutes!",
+        "channel": "AJ&Smart"
+      },
+      {
+        "id": "AmdcTuEJ5o4",
+        "title": "UI UX Designer Interview Questions And Answers 2025 | UI UX Design Interview Questions | Intellipaat",
+        "channel": "Intellipaat"
+      }
+    ]
+  },
+  {
+    "name": "Android Development",
+    "match": "android|mobile|flutter|\\bios\\b|app develop|react native",
+    "videos": [
+      {
+        "id": "mXjZQX3UzOs",
+        "title": "Android Development Tutorial For Beginners In Hindi (With Notes) 🔥",
+        "channel": "CodeWithHarry"
+      },
+      {
+        "id": "lFguWR9uMD0",
+        "title": "Android Studio Full Course – Learn App Development in Just 2 Hours!",
+        "channel": "Code with Dr. Zeeshan Bhatti"
+      },
+      {
+        "id": "FjrKMcnKahY",
+        "title": "Android App Development Tutorial for Beginners - Your First App",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "ZgzM95QxdLQ",
+        "title": "Complete Android Development Interview Questions & Answers 2026 | Java | Kotlin | App Dev | @SCALER",
+        "channel": "SCALER"
+      }
+    ]
+  },
+  {
+    "name": "PHP Laravel",
+    "match": "\\bphp\\b|laravel",
+    "videos": [
+      {
+        "id": "OK_JCtrrv-c",
+        "title": "PHP Programming Language Tutorial - Full Course",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "MYyJ4PuL4pY",
+        "title": "Laravel From Scratch | 4+ Hour Course",
+        "channel": "Traversy Media"
+      },
+      {
+        "id": "ImtZ5yENzgE",
+        "title": "Laravel PHP Framework Tutorial - Full Course for Beginners (2019)",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "d6TGIIjbiRc",
+        "title": "Top 25 Laravel Interview Questions And Answers for 2026",
+        "channel": "Top Interviews"
+      }
+    ]
+  },
+  {
+    "name": "Golang",
+    "match": "golang|\\bgo (lang|dev|career|back)|^go$",
+    "videos": [
+      {
+        "id": "yyUHQIec83I",
+        "title": "Golang Tutorial for Beginners | Full Go Course",
+        "channel": "TechWorld with Nana"
+      },
+      {
+        "id": "un6ZyFkqFKo",
+        "title": "Go Programming – Golang Course with Bonus Projects",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "nJoFk419SVU",
+        "title": "Build your own Mailchimp in Golang🔥| Email Campaign Tool | Full Project in Hindi | Day 40/100",
+        "channel": "Coder's Gyan"
+      },
+      {
+        "id": "lwKPqllpYCQ",
+        "title": "#3 Core Golang Interview Questions | Interview Questions Golang IN HINDI",
+        "channel": "Go Guru"
+      }
+    ]
+  },
+  {
+    "name": "Rust Programming",
+    "match": "\\brust\\b",
+    "videos": [
+      {
+        "id": "BpPEoZW5IiY",
+        "title": "Learn Rust Programming - Complete Course 🦀",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "rQ_J9WH6CGk",
+        "title": "Rust Programming Full Course  | Learn ⚙️ in 2024 | #rustprogramming #rust",
+        "channel": "BekBrace"
+      },
+      {
+        "id": "tS1PFlTmpuU",
+        "title": "Rust Course 2027 - Complete Rust Programming for Beginners",
+        "channel": "Codynn"
+      },
+      {
+        "id": "m_aYsUPnLTE",
+        "title": "Rust Interview Questions: Systems Programming Fundamentals - Ownership, Memory Safety & Concurrency",
+        "channel": "CodeLucky"
+      }
+    ]
+  },
+  {
+    "name": "Full Stack Web Development",
+    "match": "full.?stack|web dev|mern|mean stack|website",
+    "videos": [
+      {
+        "id": "KLVKS5-G-K4",
+        "title": "Full Stack Web Development Full Course 2027 [FREE] | Frontend, Backend and Database | Simplilearn",
+        "channel": "Simplilearn"
+      },
+      {
+        "id": "nu_pCVPKzTk",
+        "title": "Full Stack Web Development for Beginners (Full Course on HTML, CSS, JavaScript, Node.js, MongoDB)",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "j_Jod7Xs-YU",
+        "title": "Complete Full Stack Web Development Preparation : MERN Stack + AI + 6 Major Projects | New Delta X",
+        "channel": "Apna College"
+      },
+      {
+        "id": "l5g38haVsJk",
+        "title": "Full Stack Developer Interview Questions 2025 | Web Development Interview Questions | Intellipaat",
+        "channel": "Intellipaat"
+      }
+    ]
+  },
+  {
+    "name": "Frontend Development",
+    "match": "front.?end|react|angular|\\bvue\\b|javascript|typescript|html|css",
+    "videos": [
+      {
+        "id": "pQN-pnXPaVg",
+        "title": "HTML Full Course - Build a Website Tutorial",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "zJSY8tbf_ys",
+        "title": "Frontend Web Development Bootcamp Course (JavaScript, HTML, CSS)",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "MsnQ5uepIaE",
+        "title": "Frontend Web Development: In-Depth Project Tutorial (HTML, CSS, JavaScript, TypeScript, React)",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "0pcldyuZKco",
+        "title": "Top 20 FrontEnd Interview Questions 2026 | Front End Developer Interview Questions And Answers 2026",
+        "channel": "Simplilearn"
+      }
+    ]
+  },
+  {
+    "name": "Java",
+    "match": "\\bjava\\b|spring|kotlin",
+    "videos": [
+      {
+        "id": "UmnCZ7-9yDY",
+        "title": "Java Tutorial for Beginners | Learn Java in 2 Hours",
+        "channel": "Apna College"
+      },
+      {
+        "id": "xTtL8E4LzTQ",
+        "title": "Java Full Course for free ☕",
+        "channel": "Bro Code"
+      },
+      {
+        "id": "R8VBA_KtUo0",
+        "title": "Complete Java Springboot project with RAG and GenAI",
+        "channel": "Chai aur Code"
+      },
+      {
+        "id": "4Ib9amXl4gI",
+        "title": "Top Java Interview Questions TO GET YOU HIRED in 2026 |Java Interview Preparation Guide |Intellipaat",
+        "channel": "Intellipaat"
+      }
+    ]
+  },
+  {
+    "name": "Python",
+    "match": "python|django|flask|fastapi|back.?end|programming|software|coding",
+    "videos": [
+      {
+        "id": "q3AuP01daL4",
+        "title": "Python Full Course for Beginners",
+        "channel": "Apna College"
+      },
+      {
+        "id": "ERCMXc8x7mc",
+        "title": "Python Tutorial for Beginners - Full Course (with Notes & Practice Questions)",
+        "channel": "Apna College"
+      },
+      {
+        "id": "8ext9G7xspg",
+        "title": "12 Beginner Python Projects - Coding Course",
+        "channel": "freeCodeCamp.org"
+      },
+      {
+        "id": "WH_ieAsb4AI",
+        "title": "50 Most Asked Python Interview Questions | Python Interview Questions & Answers",
+        "channel": "upGrad"
+      }
+    ]
+  }
+]

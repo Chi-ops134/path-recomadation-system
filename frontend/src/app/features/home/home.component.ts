@@ -22,7 +22,6 @@ import {
   LearningPathResponse,
   PopularPathItem,
   TechNewsItem,
-  YoutubeVideo,
 } from '../../core/models/learning-path.model';
 
 @Component({
@@ -122,16 +121,15 @@ export class HomeComponent implements AfterViewInit {
     },
   ];
 
-  readonly youtubeGroups = computed(() => {
+  /** Each week of the roadmap with its one best video (or a YouTube search link if none was found). */
+  readonly steps = computed(() => {
     const path = this.generatedPath();
-    if (!path) return [] as Array<{ week: string; topic: string; videos: YoutubeVideo[]; searchUrl: string }>;
-    // Every week gets an entry: when the API returned no videos, the template links to a YouTube search.
+    if (!path) return [];
     return path.roadmap_json.weeks.map((week) => {
       const query = week.youtube_search || `${path.goal} ${week.topic}`;
       return {
-        week: week.week_range,
-        topic: week.topic,
-        videos: path.youtube_json?.[week.week_range] ?? [],
+        week,
+        video: path.youtube_json?.[week.week_range]?.[0] ?? null,
         searchUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`,
       };
     });
